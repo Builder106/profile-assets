@@ -5,8 +5,10 @@ Usage: python3 compose.py <render.png> <out.png> [geist|doto]   (default geist)
 Reddit shows the banner about 424 px wide in the profile card, so all type is
 sized to stay legible at roughly 22% scale. No small labels.
 """
+
 import sys
 from pathlib import Path
+
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).parent
@@ -27,6 +29,7 @@ k = s * SS
 layer = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
 d = ImageDraw.Draw(layer)
 
+
 def fit(path, text, width, axes=None):
     """Largest size at which text spans `width` (in 1920-wide units)."""
     size = 400
@@ -38,8 +41,9 @@ def fit(path, text, width, axes=None):
             return f
         size -= 2
 
-RIGHT = 1840            # 80 px safe margin from the card's crop
-BLOCK = 1000            # width of the type block
+
+RIGHT = 1840  # 80 px safe margin from the card's crop
+BLOCK = 1000  # width of the type block
 if head_face == "doto":
     head = fit("Doto.ttf", "Builder106", BLOCK, [100, 900])
 else:
@@ -54,5 +58,6 @@ img = img.convert("RGBA")
 img.alpha_composite(layer.filter(ImageFilter.GaussianBlur(7 * s)))  # soft halo
 img.alpha_composite(layer)
 # 8-bit palette keeps the file well under Reddit's 500 KB banner limit
-img.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT,
-                            dither=Image.Dither.FLOYDSTEINBERG).save(out, optimize=True)
+img.convert("RGB").quantize(256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG).save(
+    out, optimize=True
+)
